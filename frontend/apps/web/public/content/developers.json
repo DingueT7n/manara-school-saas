@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "updatedAt": "2026-07-17",
+  "developers": [
+    {
+      "id": "mohammed-alaa-eddine-guerbouz",
+      "name": "قربوز محمد علاء الدين ",
+      "role": "تطوير المنصة",
+      "bio": "مهندس البنية التقنية لمنصة منارة القرآن. مسؤول عن تصميم النظام متعدد المستأجرين ، وبناء الـ APIs، والبنية السحابية، والأمان، وضمان قابلية التوسع والصيانة.",
+      "image": "/images/developers/core-team.svg",
+      "skills": [
+        "ASP.NET Core",
+        ".NET",
+        "Clean Architecture",
+        "DDD",
+        "CQRS",
+        "MediatR",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "DevOps",
+        "Multi-Tenancy"
+      ],
+      "links": {
+        "github": "https://github.com/DingueT7n",
+        "linkedin": "https://www.linkedin.com/in/mohammed-alaa-eddine-guerbouz-6349bb320",
+        "website": null
+      },
+      "active": true,
+      "order": 10
+    },
+    {
+      "id": "tahar-guerbouz",
+      "name": "قربوز طاهر",
+      "role": "هندسة التطبيقات ومراجعة المحتوى والدعم",
+      "bio": "عضو في فريق تطوير منصة منارة القرآن، حاصل على شهادة الدكتوراه (PhD)، ويساهم في الجوانب البحثية والتقنية وتطوير المنصة.",
+      "image": "/images/developers/core-team.svg",
+      "skills": [
+        "Research",
+        "Software Engineering",
+        "System Design",
+        "Problem Solving",
+        "TypeScript",
+        "React",
+        "Node.js",
+        "Vite",
+        "Tailwind CSS"
+      ],
+      "links": {
+        "github": "https://github.com/Tahar-Badr",
+        "linkedin": "https://www.linkedin.com/in/tahar-inf-6a054955",
+        "website": null
+      },
+      "active": true,
+      "order": 20
+    }
+  ]
+}

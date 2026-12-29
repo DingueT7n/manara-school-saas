@@ -1,0 +1,8 @@
+{
+  "baseUrl":"http://127.0.0.1:5000",
+  "schoolA":"school-a","schoolB":"school-b",
+  "teacherEmail":"teacher@example.test","teacherPasswordEnv":"PHASE1_TEACHER_PASSWORD",
+  "adminEmail":"admin@example.test","adminPasswordEnv":"PHASE1_ADMIN_PASSWORD",
+  "sessionId":"10000000-0000-4000-8000-000000000001",
+  "studentId":"20000000-0000-4000-8000-000000000001","date":"2026-12-07"
+}

@@ -1,0 +1,28 @@
+# local credentials, runtime data, and migration payloads
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.sqlite3
+*.dump
+*.bak
+*.log
+.local/
+private/
+*.snapshot.json
+# generated outputs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+node_modules/
+dist/
+.turbo/
+*.tsbuildinfo
+.DS_Store
+.idea/
+.vscode/

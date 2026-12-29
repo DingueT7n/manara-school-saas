@@ -1,0 +1,97 @@
+name: ${LOCAL_STACK_ID:-schoolsaas-local}
+
+x-app: &app
+  image: schoolsaas-local-api
+  pull_policy: never
+  build:
+    context: ./backend
+    dockerfile: Dockerfile.local
+
+x-school: &school
+  PGHOST: postgres
+  SCHOOL_NODES: '{"shared":"shared","dedicated":"dedicated"}'
+  SCHOOL_SECRET: ${LOCAL_SECRET:?Missing school secret}
+  SCHOOL_IDENTITY_SECRET: ${LOCAL_IDENTITY_SECRET:?Missing identity secret}
+  SCHOOL_PASSWORD_CONTROL: ${LOCAL_PASSWORD_CONTROL:?Missing registry password}
+  SCHOOL_PASSWORD_SHARED: ${LOCAL_PASSWORD_SHARED:?Missing shared password}
+  SCHOOL_PASSWORD_DEDICATED: ${LOCAL_PASSWORD_DEDICATED:?Missing dedicated password}
+  SCHOOL_EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+  SCHOOL_ACCOUNT_URL: http://localhost:3000
+
+x-platform: &platform
+  PGHOST: postgres
+  SCHOOL_PLATFORM_SECRET: ${LOCAL_PLATFORM_SECRET:?Missing platform secret}
+  SCHOOL_PLATFORM_PASSWORD: ${LOCAL_PLATFORM_PASSWORD:?Missing platform password}
+
+x-api-check: &api-check
+  test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',8000),2).close()"]
+  interval: 3s
+  timeout: 5s
+  retries: 30
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${LOCAL_OWNER_PASSWORD:?Missing database password}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  setup:
+    <<: *app
+    profiles: [setup]
+    command: ["python", "bootstrap_local.py"]
+    environment:
+      <<: [*school, *platform]
+      SCHOOL_OWNER: postgres
+      SCHOOL_OWNER_PASSWORD: ${LOCAL_OWNER_PASSWORD:?Missing database password}
+
+  backend:
+    <<: *app
+    environment: *school
+    command: ["python", "-m", "gunicorn", "--bind", "0.0.0.0:8000", "--threads", "4", "--timeout", "90", "config.wsgi:application"]
+    healthcheck: *api-check
+
+  platform:
+    <<: *app
+    environment:
+      <<: *platform
+      DJANGO_SETTINGS_MODULE: config.platform
+    command: ["python", "-m", "gunicorn", "--bind", "0.0.0.0:8000", "--threads", "4", "--timeout", "90", "config.wsgi:application"]
+    healthcheck: *api-check
+
+  outbox:
+    <<: *app
+    environment: *school
+    command: ["python", "manage.py", "run_outbox"]
+
+  alerts:
+    <<: *app
+    environment: *school
+    command: ["python", "manage.py", "run_quota_alerts"]
+
+  web:
+    build: ./frontend
+    environment:
+      PLATFORM_API_UPSTREAM: http://platform:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+      platform:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  data:

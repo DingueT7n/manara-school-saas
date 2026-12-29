@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <title id="title">فريق منارة القرآن</title>
+  <desc id="desc">صورة افتراضية لفريق تطوير المنصة</desc>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c4931"/>
+      <stop offset="1" stop-color="#2cad69"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="72" fill="#fffdf7"/>
+  <circle cx="200" cy="168" r="88" fill="url(#g)"/>
+  <path d="M74 354c18-86 73-128 126-128s108 42 126 128" fill="#19794c"/>
+  <path d="M137 164h126M200 101v126" stroke="#f1cf81" stroke-width="18" stroke-linecap="round" opacity=".9"/>
+  <circle cx="200" cy="200" r="184" fill="none" stroke="#d1a342" stroke-width="8"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" role="img" aria-label="صورة طالب توضيحية">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eaf6ef"/>
+      <stop offset="1" stop-color="#f7ead0"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="280" rx="30" fill="url(#bg)"/>
+  <circle cx="120" cy="94" r="48" fill="#d7a77c"/>
+  <path d="M76 88c3-37 24-58 47-58 28 0 48 25 45 64-15-13-32-20-53-21-14 0-27 5-39 15Z" fill="#263c33"/>
+  <circle cx="103" cy="96" r="4" fill="#3c3028"/>
+  <circle cx="138" cy="96" r="4" fill="#3c3028"/>
+  <path d="M107 119c9 7 20 7 28 0" fill="none" stroke="#8f5f48" stroke-width="4" stroke-linecap="round"/>
+  <path d="M46 264c7-72 36-108 74-108s67 36 74 108" fill="#1a7a4a"/>
+  <path d="M88 161l32 35 32-35" fill="#fffdf7" opacity=".96"/>
+  <circle cx="120" cy="140" r="7" fill="#d7a77c"/>
+  <rect x="18" y="18" width="204" height="244" rx="24" fill="none" stroke="#c9973a" stroke-width="4" opacity=".65"/>
+</svg>

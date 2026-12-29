@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {withAttendanceRevisions} from '../src/features/attendance/attendanceConcurrency.ts';
+import {protectedFileId as fileId,parseSignedMedia} from '../src/shared/media/mediaPolicy.ts';
+const hash='a'.repeat(64),records=[{studentId:'a',status:'p'},{studentId:'b',status:'a'}];
+test('guarded batch includes exact revision for existing and missing rows',()=>{assert.deepEqual(withAttendanceRevisions(records,new Map([['a',hash],['b','missing']])),[{...records[0],expectedRevision:hash},{...records[1],expectedRevision:'missing'}]);assert.equal(records[0].expectedRevision,undefined);});
+test('legacy server compatibility omits guards only when no hash is available',()=>{assert.deepEqual(withAttendanceRevisions(records,new Map([['b','missing']])),records);assert.throws(()=>withAttendanceRevisions(records,new Map([['a',hash]])));assert.throws(()=>withAttendanceRevisions(records,new Map([['a','broken'],['b','missing']])));});
+test('write workflows attach revisions from fresh reads and keep partial writes',()=>{for(const path of ['src/features/attendance/pages/Attendance.tsx']){const text=readFileSync(new URL('../'+path,import.meta.url),'utf8');assert.match(text,/withAttendanceRevisions\(/);assert.match(text,/latest/);}});
+test('protected file route variants accept same API origin and current tenant only',()=>{const id='12345678-1234-1234-1234-123456789abc',root='https://api.example';for(const path of [`/api/files/${id}`,`/api/t/school/files/${id}`,`/api/t/school/v1/files/${id}`,`/api/v1/files/${id}`])assert.equal(fileId(path,root,'school'),id);for(const path of [`https://evil.test/api/files/${id}`,`/api/t/other/files/${id}`,`/api/files/${id}?x=1`,`/api/files/${id}#x`])assert.equal(fileId(path,root,'school'),null);});
+test('signed URL is preserved without normalizing signature bytes',()=>{const url='https://MEDIA.example:443/a?sig=a%2fb%2B%3D',now=Date.UTC(2026,10,26),expiry=new Date(now+60000).toISOString();assert.equal(parseSignedMedia(url,expiry,now).url,url);});
+import {canReplayAfterRefresh} from '../src/shared/api/requestPath.ts';
+test('only reads may replay after token refresh',()=>{for(const method of ['get','HEAD','options'])assert.equal(canReplayAfterRefresh(method),true);for(const method of ['post','PUT','patch','delete'])assert.equal(canReplayAfterRefresh(method),false);const client=readFileSync(new URL('../src/shared/api/api.ts',import.meta.url),'utf8');assert.match(client,/if \(!canReplayAfterRefresh\(original.method\)\) return Promise.reject\(error\)/);});

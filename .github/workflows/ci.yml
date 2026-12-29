@@ -1,0 +1,70 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Quota, credential, outbox and webhook rule unit tests
+        working-directory: backend
+        run: python -m unittest -v tests.quota_rules tests.machine_rules tests.outbox_rules tests.webhook_rules tests.quota_alert_rules
+      - run: python -m pip install -r backend/requirements.txt
+      - name: PostgreSQL integration and isolation
+        working-directory: backend
+        run: |
+          export PG_BINDIR="$(pg_config --bindir)"
+          test -x "$PG_BINDIR/initdb" || { sudo apt-get update && sudo apt-get install -y postgresql; export PG_BINDIR="$(pg_config --bindir)"; }
+          python tests/verify.py
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @school-saas/web build
+      - run: pnpm --filter @school-saas/web test:unit
+      - run: pnpm --filter @school-saas/web test:activities
+  local-stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Compose startup and repeat setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/docker_env.py
+          stack() { docker compose --env-file .local/docker.env -f compose.local.yaml "$@"; }
+          trap 'stack down' EXIT
+          stack config -q
+          expected=$(sed -n 's/^LOCAL_STACK_ID=//p' .local/docker.env)
+          test -n "$expected"
+          stack config --format json | python3 -c 'import json,sys; assert json.load(sys.stdin)["name"] == sys.argv[1]' "$expected"
+          stack build backend web
+          stack up -d --wait --wait-timeout 150 postgres
+          school=$(openssl rand -hex 24)
+          platform=$(openssl rand -hex 24)
+          printf '%s\n' "$school" "$school" "$platform" "$platform" | stack run --rm -T --no-deps setup
+          stack run --rm -T --no-deps setup < /dev/null
+          stack up -d --no-build --wait --wait-timeout 150 backend platform outbox alerts web
+          curl -fsS http://localhost:3000/demo | grep -q 'id="root"'
+          check_login() {
+            curl -fsS -H 'Content-Type: application/json' --data-binary @- "$1" |
+              python3 -c 'import json,sys; data=json.load(sys.stdin); assert data.get("auth",data)["jwtToken"]["token"]'
+          }
+          printf '{"email":"alpha-admin@example.test","password":"%s"}' "$school" | check_login http://localhost:3000/api/identity/login/email
+          printf '{"email":"platform-admin@example.test","password":"%s"}' "$platform" | check_login http://localhost:3000/api/platform/identity/login/email

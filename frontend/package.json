@@ -1,0 +1,14 @@
+{
+  "name": "schoolsaas",
+  "private": true,
+  "scripts": {
+    "build":        "turbo run build",
+    "dev":          "turbo run dev",
+    "test": "pnpm --filter @school-saas/web test:unit",
+    "setup":        "pnpm install && pnpm --filter @school-saas/web build"
+  },
+  "devDependencies": {
+    "turbo": "^2.9.14"
+  },
+  "packageManager": "pnpm@11.2.2"
+}
